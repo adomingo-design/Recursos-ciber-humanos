@@ -9,12 +9,10 @@ import {
   Star,
 } from 'lucide-react';
 import {
-  getBotLaunchUrl,
   resolveAssetUrl,
   type BotInteractionState,
   type BotProfile,
 } from '../data/bots';
-import { type InstallPlatform } from '../hooks/usePWAInstall';
 import { BotProgressRing } from './BotProgressRing';
 
 interface BotFichaCardProps {
@@ -23,7 +21,6 @@ interface BotFichaCardProps {
   totalBots: number;
   isFavorite: boolean;
   interaction: BotInteractionState;
-  platform: InstallPlatform;
   onToggleFavorite: (botId: string) => void;
   onLaunchBot: (botId: string) => void;
   onOpenMobileHelp: (botId: string) => void;
@@ -48,7 +45,6 @@ export const BotFichaCard: React.FC<BotFichaCardProps> = ({
   totalBots,
   isFavorite,
   interaction,
-  platform,
   onToggleFavorite,
   onLaunchBot,
   onOpenMobileHelp,
@@ -68,10 +64,6 @@ export const BotFichaCard: React.FC<BotFichaCardProps> = ({
   };
 
   const completedCount = (interaction.ficha ? 1 : 0) + (interaction.chat ? 1 : 0);
-  const launchUrl = getBotLaunchUrl(bot.url, {
-    platform,
-    hasOpenedBefore: interaction.chat,
-  });
 
   return (
     <article
@@ -273,7 +265,7 @@ export const BotFichaCard: React.FC<BotFichaCardProps> = ({
             </button>
 
             <a
-              href={launchUrl}
+              href={bot.url}
               target="_blank"
               rel="noopener noreferrer"
               onClick={() => onLaunchBot(bot.id)}

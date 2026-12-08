@@ -427,7 +427,6 @@ export default function App() {
                 totalBots={BOTS.length}
                 isFavorite={favoriteBotIds.includes(activeBot.id)}
                 interaction={getBotInteraction(botProgress, activeBot.id)}
-                platform={platform}
                 onToggleFavorite={handleToggleFavorite}
                 onLaunchBot={handleLaunchBot}
                 onOpenMobileHelp={(botId) => setMobileHelperBotId(botId)}
@@ -441,7 +440,6 @@ export default function App() {
                 searchQuery={searchQuery}
                 botProgress={botProgress}
                 favoriteBotIds={favoriteBotIds}
-                platform={platform}
                 onChangePhase={setPhaseFilter}
                 onChangeSearch={setSearchQuery}
                 onResetFilters={() => {
