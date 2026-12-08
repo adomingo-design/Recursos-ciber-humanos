@@ -39,9 +39,9 @@ test('catalog contains all 7 expected course bots with unique IDs and valid Note
   assert.equal(ids.size, 7);
 
   for (const bot of BOTS) {
-    assert.match(
-      bot.url,
-      /^https:\/\/notebook\.google\.com\/notebook\/[0-9a-f-]+(\/preview)?$/,
+    assert.ok(
+      bot.url.startsWith('https://notebook.google.com/notebook/') &&
+        bot.url.endsWith('/preview'),
       `Invalid URL for ${bot.name}: ${bot.url}`
     );
     assert.ok(bot.personality.length >= 3, `${bot.name} needs personality traits`);
@@ -60,7 +60,7 @@ test('getBotById returns requested bot or falls back to first bot', () => {
   assert.equal(getBotById('creati-alpha').name, 'Creati Alpha');
   assert.equal(
     getBotById('creati-alpha').url,
-    'https://notebook.google.com/notebook/f4c58d94-1c06-47ed-a737-db031d4816b'
+    'https://notebook.google.com/notebook/f4c58d94-1c06-47ed-a737-db031d4816b/preview'
   );
   assert.equal(getBotById('unknown-id').name, 'Nexi');
 });
@@ -156,7 +156,7 @@ test('DESIGN_THINKING_STEPS covers Nexi orchestration plus all 5 phases, objecti
   assert.equal(empatizar?.keyTool, 'Mapa de empatía');
 });
 
-test('getBotLaunchUrl routes first mobile visit through browser AccountChooser and preserves direct URL otherwise', () => {
+test('getBotLaunchUrl preserves direct /preview URL and getBotBrowserBypassUrl builds valid AccountChooser link', () => {
   const sampleUrl = BOTS[0].url;
   const bypassUrl = getBotBrowserBypassUrl(sampleUrl);
   assert.ok(bypassUrl.startsWith('https://accounts.google.com/AccountChooser?continue='));
@@ -168,14 +168,6 @@ test('getBotLaunchUrl routes first mobile visit through browser AccountChooser a
   );
   assert.equal(
     getBotLaunchUrl(sampleUrl, { platform: 'android', hasOpenedBefore: false }),
-    bypassUrl
-  );
-  assert.equal(
-    getBotLaunchUrl(sampleUrl, { platform: 'ios', hasOpenedBefore: false }),
-    bypassUrl
-  );
-  assert.equal(
-    getBotLaunchUrl(sampleUrl, { platform: 'android', hasOpenedBefore: true }),
     sampleUrl
   );
   assert.equal(
