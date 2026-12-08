@@ -365,15 +365,64 @@ export function filterBots(
   });
 }
 
+export interface BotInteractionState {
+  ficha: boolean;
+  chat: boolean;
+}
+
+export type BotProgressMap = Record<string, BotInteractionState>;
+
+export function getBotInteraction(
+  progress: BotProgressMap,
+  botId: string
+): BotInteractionState {
+  const entry = progress[botId];
+  return {
+    ficha: Boolean(entry?.ficha),
+    chat: Boolean(entry?.chat),
+  };
+}
+
+export function markBotAction(
+  progress: BotProgressMap,
+  botId: string,
+  action: keyof BotInteractionState
+): BotProgressMap {
+  if (!BOTS.some((b) => b.id === botId)) return progress;
+  const current = getBotInteraction(progress, botId);
+  if (current[action]) return progress;
+  return {
+    ...progress,
+    [botId]: {
+      ...current,
+      [action]: true,
+    },
+  };
+}
+
 export function calculateCourseProgress(
-  visitedIds: string[],
+  progress: BotProgressMap,
   totalBots: number = BOTS.length
 ): number {
   if (totalBots <= 0) return 0;
-  const uniqueValid = new Set(
-    visitedIds.filter((id) => BOTS.some((bot) => bot.id === id))
-  );
-  return Math.round((uniqueValid.size / totalBots) * 100);
+  const totalActions = totalBots * 2;
+  let completedActions = 0;
+  for (const bot of BOTS) {
+    const state = getBotInteraction(progress, bot.id);
+    if (state.ficha) completedActions += 1;
+    if (state.chat) completedActions += 1;
+  }
+  return Math.round((completedActions / totalActions) * 100);
+}
+
+export function migrateLegacyVisitedIds(ids: string[]): BotProgressMap {
+  const next: BotProgressMap = {};
+  for (const id of ids) {
+    if (BOTS.some((b) => b.id === id)) {
+      next[id] = { ficha: true, chat: true };
+    }
+  }
+  return next;
 }
 
 export function toggleBotInList(list: string[], botId: string): string[] {
@@ -381,12 +430,6 @@ export function toggleBotInList(list: string[], botId: string): string[] {
     return list.filter((id) => id !== botId);
   }
   return [...list, botId];
-}
-
-export function markBotVisited(visitedIds: string[], botId: string): string[] {
-  if (!BOTS.some((b) => b.id === botId)) return visitedIds;
-  if (visitedIds.includes(botId)) return visitedIds;
-  return [...visitedIds, botId];
 }
 
 export function resolveAssetUrl(
@@ -397,4 +440,3 @@ export function resolveAssetUrl(
   const cleanAsset = assetPath.replace(/^\/+/, '');
   return `${normalizedBase}${cleanAsset}`;
 }
-

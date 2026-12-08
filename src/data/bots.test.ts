@@ -8,9 +8,12 @@ import {
   calculateCourseProgress,
   filterBots,
   getBotById,
-  markBotVisited,
+  getBotInteraction,
+  markBotAction,
+  migrateLegacyVisitedIds,
   resolveAssetUrl,
   toggleBotInList,
+  type BotProgressMap,
 } from './bots';
 
 test('catalog contains all 7 expected course bots with unique IDs and valid NotebookLM URLs', () => {
@@ -72,27 +75,44 @@ test('filterBots filters by phase and search query', () => {
   assert.equal(emptyMatch.length, 0);
 });
 
-test('calculateCourseProgress computes accurate percentage ignoring invalid or duplicate IDs', () => {
-  assert.equal(calculateCourseProgress([]), 0);
-  assert.equal(calculateCourseProgress(['nexi', 'nexi', 'invalid']), 14);
-  assert.equal(
-    calculateCourseProgress([
-      'nexi',
-      'empati',
-      'clariti',
-      'creati-alpha',
-      'creati-beta',
-      'meikeri',
-      'harmoni',
-    ]),
-    100
-  );
+test('calculateCourseProgress computes accurate percentage across 14 total actions (ficha + chat per bot)', () => {
+  assert.equal(calculateCourseProgress({}), 0);
+
+  let progress: BotProgressMap = {};
+  progress = markBotAction(progress, 'nexi', 'ficha');
+  assert.equal(calculateCourseProgress(progress), 7); // 1/14 = 7.14%
+
+  progress = markBotAction(progress, 'nexi', 'chat');
+  assert.equal(calculateCourseProgress(progress), 14); // 2/14 = 14.28%
+
+  // Invalid or duplicate actions do not inflate progress
+  progress = markBotAction(progress, 'nexi', 'ficha');
+  progress = markBotAction(progress, 'unknown-bot', 'chat');
+  assert.equal(calculateCourseProgress(progress), 14);
+
+  const allDone = migrateLegacyVisitedIds(BOTS.map((b) => b.id));
+  assert.equal(calculateCourseProgress(allDone), 100);
 });
 
-test('markBotVisited and toggleBotInList update arrays immutably', () => {
-  const visited = markBotVisited(['nexi'], 'harmoni');
-  assert.deepEqual(visited, ['nexi', 'harmoni']);
-  assert.deepEqual(markBotVisited(visited, 'harmoni'), ['nexi', 'harmoni']);
+test('getBotInteraction, markBotAction, and toggleBotInList update state immutably', () => {
+  const initial: BotProgressMap = {};
+  assert.deepEqual(getBotInteraction(initial, 'harmoni'), {
+    ficha: false,
+    chat: false,
+  });
+
+  const step1 = markBotAction(initial, 'harmoni', 'ficha');
+  assert.deepEqual(getBotInteraction(step1, 'harmoni'), {
+    ficha: true,
+    chat: false,
+  });
+  assert.equal(markBotAction(step1, 'harmoni', 'ficha'), step1);
+
+  const step2 = markBotAction(step1, 'harmoni', 'chat');
+  assert.deepEqual(getBotInteraction(step2, 'harmoni'), {
+    ficha: true,
+    chat: true,
+  });
 
   const favs1 = toggleBotInList([], 'empati');
   assert.deepEqual(favs1, ['empati']);

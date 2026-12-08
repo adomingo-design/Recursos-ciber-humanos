@@ -1,6 +1,5 @@
 import React from 'react';
 import {
-  Check,
   ExternalLink,
   HelpCircle,
   MessageCircle,
@@ -8,13 +7,21 @@ import {
   Star,
   X,
 } from 'lucide-react';
-import { BOT_PHASES, resolveAssetUrl, type BotPhase, type BotProfile } from '../data/bots';
+import {
+  BOT_PHASES,
+  getBotInteraction,
+  resolveAssetUrl,
+  type BotPhase,
+  type BotProfile,
+  type BotProgressMap,
+} from '../data/bots';
+import { BotProgressRing } from './BotProgressRing';
 
 interface BotGridProps {
   bots: BotProfile[];
   phaseFilter: BotPhase;
   searchQuery: string;
-  visitedBotIds: string[];
+  botProgress: BotProgressMap;
   favoriteBotIds: string[];
   onChangePhase: (phase: BotPhase) => void;
   onChangeSearch: (query: string) => void;
@@ -29,7 +36,7 @@ export const BotGrid: React.FC<BotGridProps> = ({
   bots,
   phaseFilter,
   searchQuery,
-  visitedBotIds,
+  botProgress,
   favoriteBotIds,
   onChangePhase,
   onChangeSearch,
@@ -42,8 +49,8 @@ export const BotGrid: React.FC<BotGridProps> = ({
   return (
     <section aria-label="Granja completa de bots" className="space-y-6">
       {/* Search + Phase Filter Toolbar */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div className="relative w-full md:max-w-xs">
+      <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3">
+        <div className="relative w-full xl:max-w-[230px]">
           <label htmlFor="bot-search" className="sr-only">
             Buscar bot por nombre o habilidad
           </label>
@@ -71,7 +78,7 @@ export const BotGrid: React.FC<BotGridProps> = ({
         {/* Segmented phase filter buttons + Design Thinking help button */}
         <div className="flex items-center gap-2 min-w-0">
           <div
-            className="flex items-center gap-1 overflow-x-auto pb-1 md:pb-0 rounded-xl bg-slate-100 p-1 min-w-0"
+            className="flex items-center gap-1 overflow-x-auto pb-1 sm:pb-0 rounded-xl bg-slate-100 p-1 min-w-0"
             role="group"
             aria-label="Filtrar por fase"
           >
@@ -83,7 +90,7 @@ export const BotGrid: React.FC<BotGridProps> = ({
                   type="button"
                   onClick={() => onChangePhase(phase)}
                   aria-pressed={active}
-                  className={`min-h-[36px] px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  className={`min-h-[36px] px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                     active
                       ? 'bg-white text-[#007CB5] shadow-xs'
                       : 'text-slate-600 hover:text-slate-900'
@@ -128,7 +135,9 @@ export const BotGrid: React.FC<BotGridProps> = ({
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
           {bots.map((bot) => {
-            const isVisited = visitedBotIds.includes(bot.id);
+            const interaction = getBotInteraction(botProgress, bot.id);
+            const completedCount =
+              (interaction.ficha ? 1 : 0) + (interaction.chat ? 1 : 0);
             const isFavorite = favoriteBotIds.includes(bot.id);
 
             return (
@@ -149,12 +158,18 @@ export const BotGrid: React.FC<BotGridProps> = ({
                   <div>
                     <div className="flex items-center justify-between gap-2 text-xs text-slate-500">
                       <span className="truncate">{bot.unit}</span>
-                      {isVisited && (
-                        <span className="inline-flex items-center gap-1 text-[#007CB5] font-semibold shrink-0">
-                          <Check className="w-3.5 h-3.5" />
-                          Visto
-                        </span>
-                      )}
+                      <span
+                        className={`inline-flex items-center gap-1.5 font-semibold tabular-nums shrink-0 ${
+                          completedCount > 0 ? 'text-[#007CB5]' : 'text-slate-400'
+                        }`}
+                      >
+                        <BotProgressRing
+                          botName={bot.name}
+                          interaction={interaction}
+                          size="sm"
+                        />
+                        <span>{completedCount}/2</span>
+                      </span>
                     </div>
 
                     <div className="mt-1.5 flex items-center justify-between gap-2">

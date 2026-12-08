@@ -15,10 +15,13 @@ import {
   calculateCourseProgress,
   filterBots,
   getBotById,
-  markBotVisited,
+  getBotInteraction,
+  markBotAction,
+  migrateLegacyVisitedIds,
   resolveAssetUrl,
   toggleBotInList,
   type BotPhase,
+  type BotProgressMap,
 } from './data/bots';
 import { useOnlineStatus, usePWAInstall } from './hooks/usePWAInstall';
 import { CourseSidebar } from './components/CourseSidebar';
@@ -29,6 +32,7 @@ import { DesignThinkingModal } from './components/DesignThinkingModal';
 
 const STORAGE_KEYS = {
   selectedBot: 'rc_selected_bot_v1',
+  botProgress: 'rc_bot_progress_v1',
   visitedBots: 'rc_visited_bots_v1',
   favoriteBots: 'rc_favorite_bots_v1',
   bannerDismissed: 'rc_install_banner_dismissed_v1',
@@ -42,6 +46,35 @@ function readStoredList(key: string): string[] {
     return Array.isArray(parsed) ? parsed.filter((x) => typeof x === 'string') : [];
   } catch {
     return [];
+  }
+}
+
+function readStoredBotProgress(): BotProgressMap {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEYS.botProgress);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+        const clean: BotProgressMap = {};
+        for (const bot of BOTS) {
+          const entry = (parsed as Record<string, unknown>)[bot.id];
+          if (entry && typeof entry === 'object') {
+            clean[bot.id] = {
+              ficha: Boolean((entry as { ficha?: unknown }).ficha),
+              chat: Boolean((entry as { chat?: unknown }).chat),
+            };
+          }
+        }
+        return clean;
+      }
+    }
+    const legacy = readStoredList(STORAGE_KEYS.visitedBots);
+    if (legacy.length > 0) {
+      return migrateLegacyVisitedIds(legacy);
+    }
+    return {};
+  } catch {
+    return {};
   }
 }
 
@@ -61,14 +94,17 @@ export default function App() {
   const [viewMode, setViewMode] = useState<'ficha' | 'grid'>(() => {
     try {
       const params = new URLSearchParams(window.location.search);
-      return params.get('view') === 'grid' ? 'grid' : 'ficha';
+      if (params.get('view') === 'ficha' || params.get('bot')) {
+        return 'ficha';
+      }
+      return 'grid';
     } catch {
-      return 'ficha';
+      return 'grid';
     }
   });
 
-  const [visitedBotIds, setVisitedBotIds] = useState<string[]>(() =>
-    readStoredList(STORAGE_KEYS.visitedBots)
+  const [botProgress, setBotProgress] = useState<BotProgressMap>(() =>
+    readStoredBotProgress()
   );
   const [favoriteBotIds, setFavoriteBotIds] = useState<string[]>(() =>
     readStoredList(STORAGE_KEYS.favoriteBots)
@@ -102,13 +138,13 @@ export default function App() {
   useEffect(() => {
     try {
       localStorage.setItem(
-        STORAGE_KEYS.visitedBots,
-        JSON.stringify(visitedBotIds)
+        STORAGE_KEYS.botProgress,
+        JSON.stringify(botProgress)
       );
     } catch {
       // Ignore storage quota errors
     }
-  }, [visitedBotIds]);
+  }, [botProgress]);
 
   useEffect(() => {
     try {
@@ -126,13 +162,20 @@ export default function App() {
     () => BOTS.findIndex((b) => b.id === activeBot.id),
     [activeBot.id]
   );
+
+  useEffect(() => {
+    if (viewMode === 'ficha') {
+      setBotProgress((prev) => markBotAction(prev, activeBot.id, 'ficha'));
+    }
+  }, [viewMode, activeBot.id]);
+
   const filteredBots = useMemo(
     () => filterBots(BOTS, phaseFilter, searchQuery),
     [phaseFilter, searchQuery]
   );
   const progressPercent = useMemo(
-    () => calculateCourseProgress(visitedBotIds, BOTS.length),
-    [visitedBotIds]
+    () => calculateCourseProgress(botProgress, BOTS.length),
+    [botProgress]
   );
 
   const handleSelectBot = (botId: string) => {
@@ -141,7 +184,7 @@ export default function App() {
   };
 
   const handleLaunchBot = (botId: string) => {
-    setVisitedBotIds((prev) => markBotVisited(prev, botId));
+    setBotProgress((prev) => markBotAction(prev, botId, 'chat'));
   };
 
   const handleToggleFavorite = (botId: string) => {
@@ -185,7 +228,7 @@ export default function App() {
         bots={BOTS}
         selectedBotId={activeBot.id}
         viewMode={viewMode}
-        visitedBotIds={visitedBotIds}
+        botProgress={botProgress}
         favoriteBotIds={favoriteBotIds}
         progressPercent={progressPercent}
         isInstalled={isInstalled}
@@ -360,7 +403,7 @@ export default function App() {
                 botIndex={activeBotIndex}
                 totalBots={BOTS.length}
                 isFavorite={favoriteBotIds.includes(activeBot.id)}
-                isVisited={visitedBotIds.includes(activeBot.id)}
+                interaction={getBotInteraction(botProgress, activeBot.id)}
                 onToggleFavorite={handleToggleFavorite}
                 onLaunchBot={handleLaunchBot}
                 onPrevBot={handlePrevBot}
@@ -371,7 +414,7 @@ export default function App() {
                 bots={filteredBots}
                 phaseFilter={phaseFilter}
                 searchQuery={searchQuery}
-                visitedBotIds={visitedBotIds}
+                botProgress={botProgress}
                 favoriteBotIds={favoriteBotIds}
                 onChangePhase={setPhaseFilter}
                 onChangeSearch={setSearchQuery}
