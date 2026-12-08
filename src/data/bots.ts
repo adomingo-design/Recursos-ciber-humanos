@@ -30,6 +30,7 @@ export const COURSE_INFO = {
   courseTitle: 'Digitalización y Formación Profesional (2027)',
   courseShortTitle: 'Digitalización y FP (2027)',
   welcomeTitle: '¡Bienvenidas y bienvenidos!',
+  welcomeSubtitle: 'Conoce a nuestro equipo de recursos ciberhumanos',
   subtitle: 'Granja de asistentes ciberhumanos para acompañar cada unidad del curso',
 } as const;
 

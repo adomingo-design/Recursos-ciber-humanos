@@ -277,10 +277,15 @@ export default function App() {
                 <Menu className="w-5 h-5" />
               </button>
 
-              <h1 className="text-base sm:text-2xl lg:text-3xl font-extrabold tracking-tight text-slate-900 truncate">
-                <span className="sm:hidden">{COURSE_INFO.appName}</span>
-                <span className="hidden sm:inline">{COURSE_INFO.welcomeTitle}</span>
-              </h1>
+              <div className="min-w-0">
+                <h1 className="text-base sm:text-2xl lg:text-3xl font-extrabold tracking-tight text-slate-900 leading-tight truncate">
+                  <span className="sm:hidden">{COURSE_INFO.appName}</span>
+                  <span className="hidden sm:inline">{COURSE_INFO.welcomeTitle}</span>
+                </h1>
+                <p className="hidden sm:block mt-0.5 text-xs sm:text-sm font-medium text-slate-600 truncate">
+                  {COURSE_INFO.welcomeSubtitle}
+                </p>
+              </div>
             </div>
 
             <div className="flex items-center gap-2.5 shrink-0">
