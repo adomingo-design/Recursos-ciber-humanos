@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <rect width="512" height="512" rx="112" fill="#0099DC"/>
+  <rect x="32" y="32" width="448" height="448" rx="88" stroke="#FFFFFF" stroke-opacity="0.18" stroke-width="4"/>
+  <!-- Bot Antenna -->
+  <line x1="256" y1="76" x2="256" y2="122" stroke="#FFFFFF" stroke-width="18" stroke-linecap="round"/>
+  <circle cx="256" cy="68" r="18" fill="#FACC15"/>
+  <!-- Bot Ears -->
+  <rect x="86" y="196" width="34" height="72" rx="17" fill="#072B57"/>
+  <rect x="392" y="196" width="34" height="72" rx="17" fill="#072B57"/>
+  <!-- Bot Head -->
+  <rect x="116" y="122" width="280" height="202" rx="86" fill="#FFFFFF"/>
+  <!-- Visor -->
+  <rect x="148" y="156" width="216" height="134" rx="54" fill="#072B57"/>
+  <!-- Eyes -->
+  <circle cx="212" cy="216" r="20" fill="#FACC15"/>
+  <circle cx="300" cy="216" r="20" fill="#FACC15"/>
+  <!-- Smile -->
+  <path d="M226 250C236 264 276 264 286 250" stroke="#38BDF8" stroke-width="12" stroke-linecap="round"/>
+  <!-- Shoulders / Torso Emblem -->
+  <path d="M158 346C158 336 166 330 176 330H336C346 330 354 336 354 346C354 398 310 436 256 436C202 436 158 398 158 346Z" fill="#FFFFFF"/>
+  <circle cx="256" cy="382" r="22" fill="#0099DC"/>
+  <path d="M245 382L253 390L269 374" stroke="#FACC15" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

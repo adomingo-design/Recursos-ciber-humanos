@@ -1,0 +1,6 @@
+{
+  "name": "Recursos Ciberhumanos",
+  "description": "Granja de bots PWA del curso Digitalización y Formación Profesional (2027) para acceder e instalar los 7 asistentes ciberhumanos en móvil y escritorio.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
