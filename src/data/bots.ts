@@ -474,6 +474,25 @@ export function toggleBotInList(list: string[], botId: string): string[] {
   return [...list, botId];
 }
 
+export function getBotBrowserBypassUrl(botUrl: string): string {
+  return `https://accounts.google.com/AccountChooser?continue=${encodeURIComponent(
+    botUrl
+  )}`;
+}
+
+export function getBotLaunchUrl(
+  botUrl: string,
+  options: {
+    platform: 'ios' | 'android' | 'desktop';
+    hasOpenedBefore: boolean;
+  }
+): string {
+  if (options.platform !== 'desktop' && !options.hasOpenedBefore) {
+    return getBotBrowserBypassUrl(botUrl);
+  }
+  return botUrl;
+}
+
 export function resolveAssetUrl(
   assetPath: string,
   baseUrl: string = '/'

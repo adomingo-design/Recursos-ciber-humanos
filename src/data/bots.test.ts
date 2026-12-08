@@ -8,8 +8,10 @@ import {
   DESIGN_THINKING_STEPS,
   calculateCourseProgress,
   filterBots,
+  getBotBrowserBypassUrl,
   getBotById,
   getBotInteraction,
+  getBotLaunchUrl,
   markBotAction,
   migrateLegacyVisitedIds,
   resolveAssetUrl,
@@ -148,4 +150,32 @@ test('DESIGN_THINKING_STEPS covers Nexi orchestration plus all 5 phases, objecti
   }
   const empatizar = DESIGN_THINKING_STEPS.find((s) => s.phase === 'Empatizar');
   assert.equal(empatizar?.keyTool, 'Mapa de empatía');
+});
+
+test('getBotLaunchUrl routes first mobile visit through browser AccountChooser and preserves direct URL otherwise', () => {
+  const sampleUrl = BOTS[0].url;
+  const bypassUrl = getBotBrowserBypassUrl(sampleUrl);
+  assert.ok(bypassUrl.startsWith('https://accounts.google.com/AccountChooser?continue='));
+  assert.ok(bypassUrl.includes(encodeURIComponent(sampleUrl)));
+
+  assert.equal(
+    getBotLaunchUrl(sampleUrl, { platform: 'desktop', hasOpenedBefore: false }),
+    sampleUrl
+  );
+  assert.equal(
+    getBotLaunchUrl(sampleUrl, { platform: 'android', hasOpenedBefore: false }),
+    bypassUrl
+  );
+  assert.equal(
+    getBotLaunchUrl(sampleUrl, { platform: 'ios', hasOpenedBefore: false }),
+    bypassUrl
+  );
+  assert.equal(
+    getBotLaunchUrl(sampleUrl, { platform: 'android', hasOpenedBefore: true }),
+    sampleUrl
+  );
+  assert.equal(
+    getBotLaunchUrl(sampleUrl, { platform: 'ios', hasOpenedBefore: true }),
+    sampleUrl
+  );
 });

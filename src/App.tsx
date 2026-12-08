@@ -29,6 +29,7 @@ import { BotFichaCard } from './components/BotFichaCard';
 import { BotGrid } from './components/BotGrid';
 import { PWAInstallModal } from './components/PWAInstallModal';
 import { DesignThinkingModal } from './components/DesignThinkingModal';
+import { MobileLaunchHelper } from './components/MobileLaunchHelper';
 
 const STORAGE_KEYS = {
   selectedBot: 'rc_selected_bot_v1',
@@ -36,6 +37,7 @@ const STORAGE_KEYS = {
   visitedBots: 'rc_visited_bots_v1',
   favoriteBots: 'rc_favorite_bots_v1',
   bannerDismissed: 'rc_install_banner_dismissed_v1',
+  mobileHelperDismissed: 'rc_mobile_launch_helper_dismissed_v1',
 };
 
 function readStoredList(key: string): string[] {
@@ -122,6 +124,14 @@ export default function App() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isInstallModalOpen, setIsInstallModalOpen] = useState(false);
   const [isGuideModalOpen, setIsGuideModalOpen] = useState(false);
+  const [mobileHelperBotId, setMobileHelperBotId] = useState<string | null>(null);
+  const [mobileHelperDismissed, setMobileHelperDismissed] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem(STORAGE_KEYS.mobileHelperDismissed) === '1';
+    } catch {
+      return false;
+    }
+  });
 
   const { canPromptNatively, isInstalled, platform, triggerNativeInstall } =
     usePWAInstall();
@@ -185,6 +195,19 @@ export default function App() {
 
   const handleLaunchBot = (botId: string) => {
     setBotProgress((prev) => markBotAction(prev, botId, 'chat'));
+    if (platform !== 'desktop' && !mobileHelperDismissed) {
+      setMobileHelperBotId(botId);
+    }
+  };
+
+  const handleDismissMobileHelper = () => {
+    setMobileHelperDismissed(true);
+    setMobileHelperBotId(null);
+    try {
+      localStorage.setItem(STORAGE_KEYS.mobileHelperDismissed, '1');
+    } catch {
+      // Ignore storage errors
+    }
   };
 
   const handleToggleFavorite = (botId: string) => {
@@ -404,8 +427,10 @@ export default function App() {
                 totalBots={BOTS.length}
                 isFavorite={favoriteBotIds.includes(activeBot.id)}
                 interaction={getBotInteraction(botProgress, activeBot.id)}
+                platform={platform}
                 onToggleFavorite={handleToggleFavorite}
                 onLaunchBot={handleLaunchBot}
+                onOpenMobileHelp={(botId) => setMobileHelperBotId(botId)}
                 onPrevBot={handlePrevBot}
                 onNextBot={handleNextBot}
               />
@@ -416,6 +441,7 @@ export default function App() {
                 searchQuery={searchQuery}
                 botProgress={botProgress}
                 favoriteBotIds={favoriteBotIds}
+                platform={platform}
                 onChangePhase={setPhaseFilter}
                 onChangeSearch={setSearchQuery}
                 onResetFilters={() => {
@@ -434,13 +460,22 @@ export default function App() {
               <p>
                 {COURSE_INFO.appName} · {COURSE_INFO.courseTitle}
               </p>
-              <button
-                type="button"
-                onClick={() => setIsInstallModalOpen(true)}
-                className="text-left sm:text-right font-semibold text-[#007CB5] hover:underline cursor-pointer"
-              >
-                Cómo instalar en iPhone, Android o PC
-              </button>
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+                <button
+                  type="button"
+                  onClick={() => setMobileHelperBotId(activeBot.id)}
+                  className="text-left sm:text-right font-semibold text-slate-600 hover:text-[#007CB5] hover:underline cursor-pointer"
+                >
+                  ¿No se abre un bot en el móvil?
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setIsInstallModalOpen(true)}
+                  className="text-left sm:text-right font-semibold text-[#007CB5] hover:underline cursor-pointer"
+                >
+                  Cómo instalar en iPhone, Android o PC
+                </button>
+              </div>
             </footer>
           </div>
         </main>
@@ -475,6 +510,13 @@ export default function App() {
           setViewMode('grid');
         }}
         onSelectBot={handleSelectBot}
+      />
+
+      {/* Mobile First-Launch Helper Modal */}
+      <MobileLaunchHelper
+        bot={mobileHelperBotId ? getBotById(mobileHelperBotId) : null}
+        onClose={() => setMobileHelperBotId(null)}
+        onDismissForever={handleDismissMobileHelper}
       />
     </div>
   );

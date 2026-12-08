@@ -9,10 +9,12 @@ import {
   Star,
 } from 'lucide-react';
 import {
+  getBotLaunchUrl,
   resolveAssetUrl,
   type BotInteractionState,
   type BotProfile,
 } from '../data/bots';
+import { type InstallPlatform } from '../hooks/usePWAInstall';
 import { BotProgressRing } from './BotProgressRing';
 
 interface BotFichaCardProps {
@@ -21,8 +23,10 @@ interface BotFichaCardProps {
   totalBots: number;
   isFavorite: boolean;
   interaction: BotInteractionState;
+  platform: InstallPlatform;
   onToggleFavorite: (botId: string) => void;
   onLaunchBot: (botId: string) => void;
+  onOpenMobileHelp: (botId: string) => void;
   onPrevBot: () => void;
   onNextBot: () => void;
 }
@@ -44,8 +48,10 @@ export const BotFichaCard: React.FC<BotFichaCardProps> = ({
   totalBots,
   isFavorite,
   interaction,
+  platform,
   onToggleFavorite,
   onLaunchBot,
+  onOpenMobileHelp,
   onPrevBot,
   onNextBot,
 }) => {
@@ -62,6 +68,10 @@ export const BotFichaCard: React.FC<BotFichaCardProps> = ({
   };
 
   const completedCount = (interaction.ficha ? 1 : 0) + (interaction.chat ? 1 : 0);
+  const launchUrl = getBotLaunchUrl(bot.url, {
+    platform,
+    hasOpenedBefore: interaction.chat,
+  });
 
   return (
     <article
@@ -238,6 +248,14 @@ export const BotFichaCard: React.FC<BotFichaCardProps> = ({
           <div className="flex flex-wrap items-center gap-2.5">
             <button
               type="button"
+              onClick={() => onOpenMobileHelp(bot.id)}
+              className="min-h-[40px] px-2 text-xs font-semibold text-[#007CB5] hover:underline cursor-pointer whitespace-nowrap"
+            >
+              ¿No abre en el móvil?
+            </button>
+
+            <button
+              type="button"
               onClick={handleCopyBotUrl}
               className="min-h-[44px] inline-flex items-center justify-center gap-2 rounded-full border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer whitespace-nowrap"
             >
@@ -255,7 +273,7 @@ export const BotFichaCard: React.FC<BotFichaCardProps> = ({
             </button>
 
             <a
-              href={bot.url}
+              href={launchUrl}
               target="_blank"
               rel="noopener noreferrer"
               onClick={() => onLaunchBot(bot.id)}

@@ -10,11 +10,13 @@ import {
 import {
   BOT_PHASES,
   getBotInteraction,
+  getBotLaunchUrl,
   resolveAssetUrl,
   type BotPhase,
   type BotProfile,
   type BotProgressMap,
 } from '../data/bots';
+import { type InstallPlatform } from '../hooks/usePWAInstall';
 import { BotProgressRing } from './BotProgressRing';
 
 interface BotGridProps {
@@ -23,6 +25,7 @@ interface BotGridProps {
   searchQuery: string;
   botProgress: BotProgressMap;
   favoriteBotIds: string[];
+  platform: InstallPlatform;
   onChangePhase: (phase: BotPhase) => void;
   onChangeSearch: (query: string) => void;
   onResetFilters: () => void;
@@ -38,6 +41,7 @@ export const BotGrid: React.FC<BotGridProps> = ({
   searchQuery,
   botProgress,
   favoriteBotIds,
+  platform,
   onChangePhase,
   onChangeSearch,
   onResetFilters,
@@ -139,6 +143,10 @@ export const BotGrid: React.FC<BotGridProps> = ({
             const completedCount =
               (interaction.ficha ? 1 : 0) + (interaction.chat ? 1 : 0);
             const isFavorite = favoriteBotIds.includes(bot.id);
+            const launchUrl = getBotLaunchUrl(bot.url, {
+              platform,
+              hasOpenedBefore: interaction.chat,
+            });
 
             return (
               <article
@@ -210,7 +218,7 @@ export const BotGrid: React.FC<BotGridProps> = ({
                     </button>
 
                     <a
-                      href={bot.url}
+                      href={launchUrl}
                       target="_blank"
                       rel="noopener noreferrer"
                       onClick={() => onLaunchBot(bot.id)}
