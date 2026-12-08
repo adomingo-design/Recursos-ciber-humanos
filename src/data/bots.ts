@@ -256,7 +256,7 @@ export const BOTS: BotProfile[] = [
       '¡Hola! Mi nombre es Creati Alpha y te guiaré en la primera parte de la Unidad 3.',
     quote: '«Para encontrar una gran idea, primero hay que atreverse a imaginar muchas»',
     image: '/assets/aistudio/Gemini_Generated_Image_fe7k8qfe7k8qfe7k_212a0b1a.jpeg',
-    url: 'https://notebook.google.com/notebook/f4c58d94-1c06-47ed-a737-db031d4816b/preview',
+    url: 'https://notebook.google.com/notebook/f4c58d94-1c06-47ed-a737-db031d4816b',
     personality: [
       'Entusiasta e imaginativa.',
       'Espontánea y exploradora.',

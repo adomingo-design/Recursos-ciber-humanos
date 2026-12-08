@@ -39,9 +39,9 @@ test('catalog contains all 7 expected course bots with unique IDs and valid Note
   assert.equal(ids.size, 7);
 
   for (const bot of BOTS) {
-    assert.ok(
-      bot.url.startsWith('https://notebook.google.com/notebook/') &&
-        bot.url.endsWith('/preview'),
+    assert.match(
+      bot.url,
+      /^https:\/\/notebook\.google\.com\/notebook\/[0-9a-f-]+(\/preview)?$/,
       `Invalid URL for ${bot.name}: ${bot.url}`
     );
     assert.ok(bot.personality.length >= 3, `${bot.name} needs personality traits`);
@@ -58,6 +58,10 @@ test('catalog contains all 7 expected course bots with unique IDs and valid Note
 test('getBotById returns requested bot or falls back to first bot', () => {
   assert.equal(getBotById('harmoni').name, 'Harmoni');
   assert.equal(getBotById('creati-alpha').name, 'Creati Alpha');
+  assert.equal(
+    getBotById('creati-alpha').url,
+    'https://notebook.google.com/notebook/f4c58d94-1c06-47ed-a737-db031d4816b'
+  );
   assert.equal(getBotById('unknown-id').name, 'Nexi');
 });
 
