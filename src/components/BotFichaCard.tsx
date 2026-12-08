@@ -8,7 +8,7 @@ import {
   MessageCircle,
   Star,
 } from 'lucide-react';
-import type { BotProfile } from '../data/bots';
+import { resolveAssetUrl, type BotProfile } from '../data/bots';
 
 interface BotFichaCardProps {
   bot: BotProfile;
@@ -64,7 +64,7 @@ export const BotFichaCard: React.FC<BotFichaCardProps> = ({
       {/* Bot Artwork Banner Showcase (edge-to-edge full banner without side seams) */}
       <div className="bg-[#DFF0FA] border-b border-sky-100 overflow-hidden">
         <img
-          src={bot.image}
+          src={resolveAssetUrl(bot.image, import.meta.env.BASE_URL)}
           alt={`Ilustración oficial de ${bot.name} — ${bot.tagline}`}
           referrerPolicy="no-referrer"
           className="w-full aspect-[24/9] max-h-60 object-cover object-center block"

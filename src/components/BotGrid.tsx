@@ -7,7 +7,7 @@ import {
   Star,
   X,
 } from 'lucide-react';
-import { BOT_PHASES, type BotPhase, type BotProfile } from '../data/bots';
+import { BOT_PHASES, resolveAssetUrl, type BotPhase, type BotProfile } from '../data/bots';
 
 interface BotGridProps {
   bots: BotProfile[];
@@ -122,7 +122,7 @@ export const BotGrid: React.FC<BotGridProps> = ({
               >
                 <div className="bg-[#DFF0FA] border-b border-sky-100 overflow-hidden">
                   <img
-                    src={bot.image}
+                    src={resolveAssetUrl(bot.image, import.meta.env.BASE_URL)}
                     alt={`Banner de ${bot.name}`}
                     referrerPolicy="no-referrer"
                     className="w-full aspect-[24/10] object-cover object-center block"

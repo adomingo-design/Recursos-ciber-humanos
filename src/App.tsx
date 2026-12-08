@@ -16,6 +16,7 @@ import {
   filterBots,
   getBotById,
   markBotVisited,
+  resolveAssetUrl,
   toggleBotInList,
   type BotPhase,
 } from './data/bots';
@@ -315,7 +316,7 @@ export default function App() {
               >
                 <div className="flex items-start sm:items-center gap-4 min-w-0">
                   <img
-                    src="/pwa-192x192.png"
+                    src={resolveAssetUrl('/pwa-192x192.png', import.meta.env.BASE_URL)}
                     alt="Icono de Recursos Ciberhumanos"
                     className="w-12 h-12 rounded-xl shadow-xs shrink-0"
                   />

@@ -329,3 +329,13 @@ export function markBotVisited(visitedIds: string[], botId: string): string[] {
   if (visitedIds.includes(botId)) return visitedIds;
   return [...visitedIds, botId];
 }
+
+export function resolveAssetUrl(
+  assetPath: string,
+  baseUrl: string = '/'
+): string {
+  const normalizedBase = baseUrl.endsWith('/') ? baseUrl : `${baseUrl}/`;
+  const cleanAsset = assetPath.replace(/^\/+/, '');
+  return `${normalizedBase}${cleanAsset}`;
+}
+

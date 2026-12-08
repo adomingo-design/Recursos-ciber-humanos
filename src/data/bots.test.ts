@@ -8,6 +8,7 @@ import {
   filterBots,
   getBotById,
   markBotVisited,
+  resolveAssetUrl,
   toggleBotInList,
 } from './bots';
 
@@ -96,4 +97,16 @@ test('markBotVisited and toggleBotInList update arrays immutably', () => {
   assert.deepEqual(favs1, ['empati']);
   const favs2 = toggleBotInList(favs1, 'empati');
   assert.deepEqual(favs2, []);
+});
+
+test('resolveAssetUrl builds valid paths for root and GitHub Pages subpaths', () => {
+  assert.equal(resolveAssetUrl('/pwa-192x192.png', '/'), '/pwa-192x192.png');
+  assert.equal(
+    resolveAssetUrl('/assets/aistudio/bot.jpeg', '/recursos-ciberhumanos/'),
+    '/recursos-ciberhumanos/assets/aistudio/bot.jpeg'
+  );
+  assert.equal(
+    resolveAssetUrl('pwa-192x192.png', '/recursos-ciberhumanos'),
+    '/recursos-ciberhumanos/pwa-192x192.png'
+  );
 });
