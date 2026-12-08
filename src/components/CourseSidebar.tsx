@@ -1,12 +1,19 @@
 import React from 'react';
-import { Check, Download, LayoutGrid, Star, X } from 'lucide-react';
-import { BOTS, COURSE_INFO, type BotProfile } from '../data/bots';
+import { Download, LayoutGrid, Star, X } from 'lucide-react';
+import {
+  BOTS,
+  COURSE_INFO,
+  getBotInteraction,
+  type BotProfile,
+  type BotProgressMap,
+} from '../data/bots';
+import { BotProgressRing } from './BotProgressRing';
 
 interface CourseSidebarProps {
   bots: BotProfile[];
   selectedBotId: string;
   viewMode: 'ficha' | 'grid';
-  visitedBotIds: string[];
+  botProgress: BotProgressMap;
   favoriteBotIds: string[];
   progressPercent: number;
   isInstalled: boolean;
@@ -21,7 +28,7 @@ export const CourseSidebar: React.FC<CourseSidebarProps> = ({
   bots,
   selectedBotId,
   viewMode,
-  visitedBotIds,
+  botProgress,
   favoriteBotIds,
   progressPercent,
   isInstalled,
@@ -51,9 +58,9 @@ export const CourseSidebar: React.FC<CourseSidebarProps> = ({
           {COURSE_INFO.courseTitle}
         </h2>
 
-        {/* Progress bar matching screenshot */}
+        {/* Total course progress bar linked to all bots' ficha + chat actions */}
         <div className="mt-6">
-          <div className="h-1 w-full rounded-full bg-white/30 overflow-hidden">
+          <div className="h-1.5 w-full rounded-full bg-white/30 overflow-hidden">
             <div
               className="h-full rounded-full bg-white transition-all duration-300"
               style={{ width: `${progressPercent}%` }}
@@ -102,7 +109,7 @@ export const CourseSidebar: React.FC<CourseSidebarProps> = ({
         <ul className="divide-y divide-slate-100/80">
           {bots.map((bot) => {
             const isActive = viewMode === 'ficha' && selectedBotId === bot.id;
-            const isVisited = visitedBotIds.includes(bot.id);
+            const interaction = getBotInteraction(botProgress, bot.id);
             const isFavorite = favoriteBotIds.includes(bot.id);
 
             return (
@@ -121,7 +128,6 @@ export const CourseSidebar: React.FC<CourseSidebarProps> = ({
                   }`}
                 >
                   <span className="flex items-center gap-3 min-w-0">
-                    {/* Minimalist list lines icon matching LMS screenshot */}
                     <svg
                       className="w-4 h-4 shrink-0 text-slate-400"
                       viewBox="0 0 16 16"
@@ -150,24 +156,7 @@ export const CourseSidebar: React.FC<CourseSidebarProps> = ({
                         aria-label="Favorito"
                       />
                     )}
-                    {/* Progress Ring matching screenshot */}
-                    {isVisited ? (
-                      <span
-                        className="w-5 h-5 rounded-full bg-[#0099DC] text-white flex items-center justify-center"
-                        title="Bot consultado"
-                      >
-                        <Check className="w-3 h-3 stroke-[2.5]" />
-                      </span>
-                    ) : (
-                      <span
-                        className={`w-5 h-5 rounded-full border-2 ${
-                          isActive
-                            ? 'border-[#0099DC] border-t-slate-200'
-                            : 'border-slate-300'
-                        }`}
-                        aria-hidden="true"
-                      />
-                    )}
+                    <BotProgressRing botName={bot.name} interaction={interaction} />
                   </span>
                 </button>
               </li>
@@ -197,12 +186,10 @@ export const CourseSidebar: React.FC<CourseSidebarProps> = ({
 
   return (
     <>
-      {/* Desktop persistent sidebar */}
       <aside className="hidden lg:block w-72 shrink-0 sticky top-0 h-screen">
         {sidebarContent}
       </aside>
 
-      {/* Mobile slide-over drawer */}
       {isMobileOpen && (
         <div className="fixed inset-0 z-50 lg:hidden flex">
           <div

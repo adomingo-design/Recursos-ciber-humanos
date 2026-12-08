@@ -8,14 +8,19 @@ import {
   MessageCircle,
   Star,
 } from 'lucide-react';
-import { resolveAssetUrl, type BotProfile } from '../data/bots';
+import {
+  resolveAssetUrl,
+  type BotInteractionState,
+  type BotProfile,
+} from '../data/bots';
+import { BotProgressRing } from './BotProgressRing';
 
 interface BotFichaCardProps {
   bot: BotProfile;
   botIndex: number;
   totalBots: number;
   isFavorite: boolean;
-  isVisited: boolean;
+  interaction: BotInteractionState;
   onToggleFavorite: (botId: string) => void;
   onLaunchBot: (botId: string) => void;
   onPrevBot: () => void;
@@ -38,7 +43,7 @@ export const BotFichaCard: React.FC<BotFichaCardProps> = ({
   botIndex,
   totalBots,
   isFavorite,
-  isVisited,
+  interaction,
   onToggleFavorite,
   onLaunchBot,
   onPrevBot,
@@ -55,6 +60,8 @@ export const BotFichaCard: React.FC<BotFichaCardProps> = ({
       setCopied(false);
     }
   };
+
+  const completedCount = (interaction.ficha ? 1 : 0) + (interaction.chat ? 1 : 0);
 
   return (
     <article
@@ -83,12 +90,13 @@ export const BotFichaCard: React.FC<BotFichaCardProps> = ({
                   <span>Fase {bot.phase}</span>
                 </>
               )}
-              {isVisited && (
-                <>
-                  <span aria-hidden="true">·</span>
-                  <span className="text-[#007CB5] font-semibold">Consultado</span>
-                </>
-              )}
+              <span aria-hidden="true">·</span>
+              <span className="inline-flex items-center gap-1.5 text-[#007CB5] font-semibold tabular-nums">
+                <BotProgressRing botName={bot.name} interaction={interaction} size="sm" />
+                <span>
+                  {completedCount}/2 {interaction.chat ? '(ficha y chat)' : '(ficha)'}
+                </span>
+              </span>
             </div>
             <h3 className="mt-1 text-3xl sm:text-4xl font-extrabold italic tracking-tight text-slate-900">
               {bot.name}

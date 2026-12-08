@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {
   BOTS,
+  DESIGN_THINKING_STEPS,
   calculateCourseProgress,
   filterBots,
   getBotById,
@@ -109,4 +110,13 @@ test('resolveAssetUrl builds valid paths for root and GitHub Pages subpaths', ()
     resolveAssetUrl('pwa-192x192.png', '/recursos-ciberhumanos'),
     '/recursos-ciberhumanos/pwa-192x192.png'
   );
+});
+
+test('DESIGN_THINKING_STEPS covers Nexi orchestration plus all 5 phases and 7 bots', () => {
+  assert.equal(DESIGN_THINKING_STEPS.length, 6);
+  const coveredBotIds = new Set(DESIGN_THINKING_STEPS.flatMap((s) => s.botIds));
+  assert.equal(coveredBotIds.size, 7);
+  for (const bot of BOTS) {
+    assert.ok(coveredBotIds.has(bot.id), `Missing ${bot.id} in DESIGN_THINKING_STEPS`);
+  }
 });

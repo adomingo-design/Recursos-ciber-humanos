@@ -43,6 +43,65 @@ export const BOT_PHASES: BotPhase[] = [
   'Evaluar',
 ];
 
+export interface DesignThinkingStep {
+  stepLabel: string;
+  phase: Exclude<BotPhase, 'Todos'>;
+  title: string;
+  description: string;
+  botIds: string[];
+}
+
+export const DESIGN_THINKING_STEPS: DesignThinkingStep[] = [
+  {
+    stepLabel: 'Orquestadora',
+    phase: 'Conexión',
+    title: 'Nexi · Visión global y guía del curso',
+    description:
+      'Conoce todo el itinerario de Digitalización y FP (2027), conecta personas y herramientas, y te orienta hacia el bot adecuado en cada momento.',
+    botIds: ['nexi'],
+  },
+  {
+    stepLabel: 'Paso 1',
+    phase: 'Empatizar',
+    title: 'Empati · Comprender a las personas',
+    description:
+      'Ayuda a observar, escuchar activamente y detectar necesidades reales antes de proponer soluciones tecnológicas.',
+    botIds: ['empati'],
+  },
+  {
+    stepLabel: 'Paso 2',
+    phase: 'Definir',
+    title: 'Clariti · Enfocar el reto',
+    description:
+      'Sintetiza los hallazgos recogidos y convierte problemas complejos en retos claros y accionables.',
+    botIds: ['clariti'],
+  },
+  {
+    stepLabel: 'Paso 3',
+    phase: 'Idear',
+    title: 'Creati Alpha y Creati Beta · Imaginar y elegir',
+    description:
+      'Creati Alpha impulsa la divergencia creativa para generar muchas ideas; Creati Beta ayuda a converger, priorizar y darles forma.',
+    botIds: ['creati-alpha', 'creati-beta'],
+  },
+  {
+    stepLabel: 'Paso 4',
+    phase: 'Prototipar',
+    title: 'Meikeri · Construir y probar rápido',
+    description:
+      'Acompaña la creación de prototipos tangibles, maquetas y automatizaciones ágiles para aprender haciendo.',
+    botIds: ['meikeri'],
+  },
+  {
+    stepLabel: 'Paso 5',
+    phase: 'Evaluar',
+    title: 'Harmoni · Evaluar con impacto sostenible',
+    description:
+      'Guía la evaluación basada en confianza, el enfoque restaurativo y el análisis del impacto social y ambiental.',
+    botIds: ['harmoni'],
+  },
+];
+
 export const BOTS: BotProfile[] = [
   {
     id: 'nexi',

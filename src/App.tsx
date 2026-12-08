@@ -25,6 +25,7 @@ import { CourseSidebar } from './components/CourseSidebar';
 import { BotFichaCard } from './components/BotFichaCard';
 import { BotGrid } from './components/BotGrid';
 import { PWAInstallModal } from './components/PWAInstallModal';
+import { DesignThinkingModal } from './components/DesignThinkingModal';
 
 const STORAGE_KEYS = {
   selectedBot: 'rc_selected_bot_v1',
@@ -84,6 +85,7 @@ export default function App() {
   const [searchQuery, setSearchQuery] = useState('');
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isInstallModalOpen, setIsInstallModalOpen] = useState(false);
+  const [isGuideModalOpen, setIsGuideModalOpen] = useState(false);
 
   const { canPromptNatively, isInstalled, platform, triggerNativeInstall } =
     usePWAInstall();
@@ -380,6 +382,7 @@ export default function App() {
                 onSelectBot={handleSelectBot}
                 onLaunchBot={handleLaunchBot}
                 onToggleFavorite={handleToggleFavorite}
+                onOpenGuide={() => setIsGuideModalOpen(true)}
               />
             )}
 
@@ -418,6 +421,17 @@ export default function App() {
         initialPlatform={platform}
         canPromptNatively={canPromptNatively}
         onNativeInstall={triggerNativeInstall}
+      />
+
+      {/* Design Thinking + Nexi Guide Modal */}
+      <DesignThinkingModal
+        isOpen={isGuideModalOpen}
+        onClose={() => setIsGuideModalOpen(false)}
+        onSelectPhase={(phase) => {
+          setPhaseFilter(phase);
+          setViewMode('grid');
+        }}
+        onSelectBot={handleSelectBot}
       />
     </div>
   );
