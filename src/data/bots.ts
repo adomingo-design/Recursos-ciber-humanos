@@ -43,10 +43,22 @@ export const BOT_PHASES: BotPhase[] = [
   'Evaluar',
 ];
 
+export const DESIGN_THINKING_OVERVIEW = {
+  title: 'Guía de Design Thinking y asistentes del curso',
+  whatIsTitle: '¿Qué es el Design Thinking?',
+  whatIsDescription:
+    'Es una metodología práctica e iterativa centrada en las personas para comprender necesidades reales, definir retos concretos, imaginar soluciones creativas, prototipar rápido y evaluar su impacto antes de implantarlas.',
+  courseMapNote:
+    'Cada fase del proceso corresponde a un bot especialista (dos en Ideación), acompañados por Nexi como orquestadora que conoce todo el curso.',
+} as const;
+
 export interface DesignThinkingStep {
   stepLabel: string;
   phase: Exclude<BotPhase, 'Todos'>;
   title: string;
+  objective: string;
+  keyTool: string;
+  keyToolHint: string;
   description: string;
   botIds: string[];
 }
@@ -55,49 +67,79 @@ export const DESIGN_THINKING_STEPS: DesignThinkingStep[] = [
   {
     stepLabel: 'Orquestadora',
     phase: 'Conexión',
-    title: 'Nexi · Visión global y guía del curso',
+    title: 'Visión global y orientación del curso',
+    objective:
+      'Situar tu punto de partida, conectar todas las fases del proyecto y orientarte hacia el asistente adecuado en cada momento.',
+    keyTool: 'Mapa de ruta del curso',
+    keyToolHint:
+      'Úsalo al iniciar cada unidad o cuando necesites enlazar aprendizajes entre distintas fases.',
     description:
-      'Conoce todo el itinerario de Digitalización y FP (2027), conecta personas y herramientas, y te orienta hacia el bot adecuado en cada momento.',
+      'Nexi conoce todo el itinerario de Digitalización y FP (2027), conecta personas y herramientas y coordina el trabajo con el resto de bots.',
     botIds: ['nexi'],
   },
   {
-    stepLabel: 'Paso 1',
+    stepLabel: 'Fase 1',
     phase: 'Empatizar',
-    title: 'Empati · Comprender a las personas',
+    title: 'Comprender a las personas reales',
+    objective:
+      'Observar, escuchar activamente y descubrir qué necesitan, piensan, sienten y hacen las personas usuarias antes de proponer soluciones.',
+    keyTool: 'Mapa de empatía',
+    keyToolHint:
+      'Organiza en cuatro cuadrantes lo que la persona dice, hace, piensa y siente junto a sus frustraciones y motivaciones.',
     description:
-      'Ayuda a observar, escuchar activamente y detectar necesidades reales antes de proponer soluciones tecnológicas.',
+      'Empati te ayuda a preparar entrevistas, observar contextos profesionales en FP y sintetizar la voz real del usuario.',
     botIds: ['empati'],
   },
   {
-    stepLabel: 'Paso 2',
+    stepLabel: 'Fase 2',
     phase: 'Definir',
-    title: 'Clariti · Enfocar el reto',
+    title: 'Enfocar y acotar el reto',
+    objective:
+      'Analizar los hallazgos recogidos en Empatizar para detectar patrones clave y formular con claridad el problema que merece resolverse.',
+    keyTool: 'Pregunta «¿Cómo podríamos...?»',
+    keyToolHint:
+      'Transforma un problema detectado en un reto abierto, específico y accionable que invite a generar soluciones.',
     description:
-      'Sintetiza los hallazgos recogidos y convierte problemas complejos en retos claros y accionables.',
+      'Clariti destila observaciones dispersas en definiciones precisas y criterios de éxito claros.',
     botIds: ['clariti'],
   },
   {
-    stepLabel: 'Paso 3',
+    stepLabel: 'Fase 3',
     phase: 'Idear',
-    title: 'Creati Alpha y Creati Beta · Imaginar y elegir',
+    title: 'Imaginar alternativas y seleccionar con criterio',
+    objective:
+      'Generar un gran volumen de ideas diversas sin autocensura (divergencia) y después filtrar, combinar y priorizar las más viables (convergencia).',
+    keyTool: 'SCAMPER + Matriz Impacto / Viabilidad',
+    keyToolHint:
+      'Explora variantes creativas con Creati Alpha y evalúa su impacto y viabilidad con Creati Beta.',
     description:
-      'Creati Alpha impulsa la divergencia creativa para generar muchas ideas; Creati Beta ayuda a converger, priorizar y darles forma.',
+      'Creati Alpha impulsa el pensamiento lateral; Creati Beta ordena y madura las mejores propuestas.',
     botIds: ['creati-alpha', 'creati-beta'],
   },
   {
-    stepLabel: 'Paso 4',
+    stepLabel: 'Fase 4',
     phase: 'Prototipar',
-    title: 'Meikeri · Construir y probar rápido',
+    title: 'Construir rápido para aprender haciendo',
+    objective:
+      'Materializar versiones rápidas y de bajo coste de la idea para hacerla tangible, detectar fallos pronto y comprobar cómo funciona.',
+    keyTool: 'Prototipo rápido (maqueta o MVP iterable)',
+    keyToolHint:
+      'Diseña bocetos en papel, flujos interactivos o automatizaciones sencillas en pocas horas antes de desarrollar la solución final.',
     description:
-      'Acompaña la creación de prototipos tangibles, maquetas y automatizaciones ágiles para aprender haciendo.',
+      'Meikeri acompaña la creación de maquetas, herramientas no-code y pruebas piloto ágiles.',
     botIds: ['meikeri'],
   },
   {
-    stepLabel: 'Paso 5',
+    stepLabel: 'Fase 5',
     phase: 'Evaluar',
-    title: 'Harmoni · Evaluar con impacto sostenible',
+    title: 'Contrastar con usuarios y medir el impacto',
+    objective:
+      'Probar el prototipo con personas reales, recoger feedback constructivo para iterar y asegurar un impacto ético, humano y sostenible.',
+    keyTool: 'Malla receptora de información',
+    keyToolHint:
+      'Recoge de forma estructurada qué gusta, qué críticas constructivas surgen, qué dudas aparecen y qué nuevas ideas nacen tras probar el prototipo.',
     description:
-      'Guía la evaluación basada en confianza, el enfoque restaurativo y el análisis del impacto social y ambiental.',
+      'Harmoni guía la evaluación basada en confianza, el enfoque restaurativo y el cuidado social y ambiental.',
     botIds: ['harmoni'],
   },
 ];

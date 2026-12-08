@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {
   BOTS,
+  DESIGN_THINKING_OVERVIEW,
   DESIGN_THINKING_STEPS,
   calculateCourseProgress,
   filterBots,
@@ -132,11 +133,19 @@ test('resolveAssetUrl builds valid paths for root and GitHub Pages subpaths', ()
   );
 });
 
-test('DESIGN_THINKING_STEPS covers Nexi orchestration plus all 5 phases and 7 bots', () => {
+test('DESIGN_THINKING_STEPS covers Nexi orchestration plus all 5 phases, objectives, key tools, and 7 bots', () => {
+  assert.ok(DESIGN_THINKING_OVERVIEW.whatIsDescription.length > 40);
   assert.equal(DESIGN_THINKING_STEPS.length, 6);
   const coveredBotIds = new Set(DESIGN_THINKING_STEPS.flatMap((s) => s.botIds));
   assert.equal(coveredBotIds.size, 7);
   for (const bot of BOTS) {
     assert.ok(coveredBotIds.has(bot.id), `Missing ${bot.id} in DESIGN_THINKING_STEPS`);
   }
+  for (const step of DESIGN_THINKING_STEPS) {
+    assert.ok(step.objective.length > 20, `${step.phase} needs objective`);
+    assert.ok(step.keyTool.length > 3, `${step.phase} needs keyTool`);
+    assert.ok(step.keyToolHint.length > 15, `${step.phase} needs keyToolHint`);
+  }
+  const empatizar = DESIGN_THINKING_STEPS.find((s) => s.phase === 'Empatizar');
+  assert.equal(empatizar?.keyTool, 'Mapa de empatía');
 });
