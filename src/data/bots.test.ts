@@ -8,10 +8,13 @@ import {
   DESIGN_THINKING_STEPS,
   calculateCourseProgress,
   filterBots,
+  getAndroidChromeIntentUrl,
   getBotBrowserBypassUrl,
   getBotById,
   getBotInteraction,
+  getBotLaunchTarget,
   getBotLaunchUrl,
+  getBotServiceLoginUrl,
   markBotAction,
   migrateLegacyVisitedIds,
   resolveAssetUrl,
@@ -156,22 +159,43 @@ test('DESIGN_THINKING_STEPS covers Nexi orchestration plus all 5 phases, objecti
   assert.equal(empatizar?.keyTool, 'Mapa de empatía');
 });
 
-test('getBotLaunchUrl preserves direct /preview URL and getBotBrowserBypassUrl builds valid AccountChooser link', () => {
+test('platform-aware browser bypass targets Chrome intent on Android, AccountChooser on iOS, and ServiceLogin on desktop', () => {
   const sampleUrl = BOTS[0].url;
   const bypassUrl = getBotBrowserBypassUrl(sampleUrl);
   assert.ok(bypassUrl.startsWith('https://accounts.google.com/AccountChooser?continue='));
   assert.ok(bypassUrl.includes(encodeURIComponent(sampleUrl)));
 
-  assert.equal(
-    getBotLaunchUrl(sampleUrl, { platform: 'desktop', hasOpenedBefore: false }),
-    sampleUrl
-  );
+  const serviceLoginUrl = getBotServiceLoginUrl(sampleUrl);
+  assert.ok(serviceLoginUrl.startsWith('https://accounts.google.com/ServiceLogin?continue='));
+  assert.ok(serviceLoginUrl.includes(encodeURIComponent(sampleUrl)));
+
+  const androidIntent = getAndroidChromeIntentUrl(sampleUrl);
+  assert.ok(androidIntent.startsWith('intent://notebook.google.com/notebook/'));
+  assert.ok(androidIntent.includes('#Intent;scheme=https;package=com.android.chrome;'));
+  assert.ok(androidIntent.includes(`S.browser_fallback_url=${encodeURIComponent(bypassUrl)};end;`));
+
+  const androidTarget = getBotLaunchTarget(sampleUrl, 'android');
+  assert.equal(androidTarget.href, androidIntent);
+  assert.equal(androidTarget.openInNewTab, false);
+
+  const iosTarget = getBotLaunchTarget(sampleUrl, 'ios');
+  assert.equal(iosTarget.href, bypassUrl);
+  assert.equal(iosTarget.openInNewTab, true);
+
+  const desktopTarget = getBotLaunchTarget(sampleUrl, 'desktop');
+  assert.equal(desktopTarget.href, serviceLoginUrl);
+  assert.equal(desktopTarget.openInNewTab, true);
+
   assert.equal(
     getBotLaunchUrl(sampleUrl, { platform: 'android', hasOpenedBefore: false }),
-    sampleUrl
+    androidIntent
   );
   assert.equal(
     getBotLaunchUrl(sampleUrl, { platform: 'ios', hasOpenedBefore: true }),
-    sampleUrl
+    bypassUrl
+  );
+  assert.equal(
+    getBotLaunchUrl(sampleUrl, { platform: 'desktop', hasOpenedBefore: false }),
+    serviceLoginUrl
   );
 });

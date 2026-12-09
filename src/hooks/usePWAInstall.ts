@@ -7,25 +7,32 @@ interface BeforeInstallPromptEvent extends Event {
 
 export type InstallPlatform = 'ios' | 'android' | 'desktop';
 
+function detectPlatform(): InstallPlatform {
+  if (typeof window === 'undefined') return 'desktop';
+  const ua = window.navigator.userAgent.toLowerCase();
+  if (
+    /iphone|ipad|ipod/.test(ua) ||
+    (ua.includes('macintosh') && window.navigator.maxTouchPoints > 1)
+  ) {
+    return 'ios';
+  }
+  if (/android/.test(ua)) {
+    return 'android';
+  }
+  return 'desktop';
+}
+
 export function usePWAInstall() {
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
   const [isInstalled, setIsInstalled] = useState(false);
-  const [platform, setPlatform] = useState<InstallPlatform>('desktop');
+  const [platform, setPlatform] = useState<InstallPlatform>(() => detectPlatform());
 
   useEffect(() => {
     const isStandalone =
       window.matchMedia('(display-mode: standalone)').matches ||
       (window.navigator as unknown as { standalone?: boolean }).standalone === true;
     setIsInstalled(isStandalone);
-
-    const ua = window.navigator.userAgent.toLowerCase();
-    if (/iphone|ipad|ipod/.test(ua)) {
-      setPlatform('ios');
-    } else if (/android/.test(ua)) {
-      setPlatform('android');
-    } else {
-      setPlatform('desktop');
-    }
+    setPlatform(detectPlatform());
 
     const handleBeforeInstallPrompt = (e: Event) => {
       e.preventDefault();

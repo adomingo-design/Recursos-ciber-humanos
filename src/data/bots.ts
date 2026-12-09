@@ -475,20 +475,59 @@ export function toggleBotInList(list: string[], botId: string): string[] {
   return [...list, botId];
 }
 
+export interface BotLaunchTarget {
+  href: string;
+  openInNewTab: boolean;
+}
+
 export function getBotBrowserBypassUrl(botUrl: string): string {
   return `https://accounts.google.com/AccountChooser?continue=${encodeURIComponent(
     botUrl
   )}`;
 }
 
+export function getBotServiceLoginUrl(botUrl: string): string {
+  return `https://accounts.google.com/ServiceLogin?continue=${encodeURIComponent(
+    botUrl
+  )}`;
+}
+
+export function getAndroidChromeIntentUrl(botUrl: string): string {
+  const withoutScheme = botUrl.replace(/^https?:\/\//i, '');
+  const fallbackUrl = encodeURIComponent(getBotBrowserBypassUrl(botUrl));
+  return `intent://${withoutScheme}#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=${fallbackUrl};end;`;
+}
+
+export function getBotLaunchTarget(
+  botUrl: string,
+  platform: 'ios' | 'android' | 'desktop' = 'desktop'
+): BotLaunchTarget {
+  if (platform === 'android') {
+    return {
+      href: getAndroidChromeIntentUrl(botUrl),
+      openInNewTab: false,
+    };
+  }
+  if (platform === 'ios') {
+    return {
+      href: getBotBrowserBypassUrl(botUrl),
+      openInNewTab: true,
+    };
+  }
+  return {
+    href: getBotServiceLoginUrl(botUrl),
+    openInNewTab: true,
+  };
+}
+
 export function getBotLaunchUrl(
   botUrl: string,
-  _options?: {
+  options?: {
     platform?: 'ios' | 'android' | 'desktop';
     hasOpenedBefore?: boolean;
   }
 ): string {
-  return botUrl;
+  return getBotLaunchTarget(botUrl, options?.platform ?? 'desktop').href;
 }
 
 export function resolveAssetUrl(

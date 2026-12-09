@@ -9,10 +9,12 @@ import {
   Star,
 } from 'lucide-react';
 import {
+  getBotLaunchTarget,
   resolveAssetUrl,
   type BotInteractionState,
   type BotProfile,
 } from '../data/bots';
+import { type InstallPlatform } from '../hooks/usePWAInstall';
 import { BotProgressRing } from './BotProgressRing';
 
 interface BotFichaCardProps {
@@ -21,6 +23,7 @@ interface BotFichaCardProps {
   totalBots: number;
   isFavorite: boolean;
   interaction: BotInteractionState;
+  platform: InstallPlatform;
   onToggleFavorite: (botId: string) => void;
   onLaunchBot: (botId: string) => void;
   onOpenMobileHelp: (botId: string) => void;
@@ -45,6 +48,7 @@ export const BotFichaCard: React.FC<BotFichaCardProps> = ({
   totalBots,
   isFavorite,
   interaction,
+  platform,
   onToggleFavorite,
   onLaunchBot,
   onOpenMobileHelp,
@@ -64,6 +68,7 @@ export const BotFichaCard: React.FC<BotFichaCardProps> = ({
   };
 
   const completedCount = (interaction.ficha ? 1 : 0) + (interaction.chat ? 1 : 0);
+  const launchTarget = getBotLaunchTarget(bot.url, platform);
 
   return (
     <article
@@ -265,9 +270,9 @@ export const BotFichaCard: React.FC<BotFichaCardProps> = ({
             </button>
 
             <a
-              href={bot.url}
-              target="_blank"
-              rel="noopener noreferrer"
+              href={launchTarget.href}
+              target={launchTarget.openInNewTab ? '_blank' : undefined}
+              rel={launchTarget.openInNewTab ? 'noopener noreferrer' : undefined}
               onClick={() => onLaunchBot(bot.id)}
               className="min-h-[44px] inline-flex items-center justify-center gap-2 rounded-full bg-[#0099DC] px-6 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-[#007CB5] transition-colors whitespace-nowrap shrink-0"
             >

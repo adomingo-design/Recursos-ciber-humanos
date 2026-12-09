@@ -125,13 +125,6 @@ export default function App() {
   const [isInstallModalOpen, setIsInstallModalOpen] = useState(false);
   const [isGuideModalOpen, setIsGuideModalOpen] = useState(false);
   const [mobileHelperBotId, setMobileHelperBotId] = useState<string | null>(null);
-  const [mobileHelperDismissed, setMobileHelperDismissed] = useState<boolean>(() => {
-    try {
-      return localStorage.getItem(STORAGE_KEYS.mobileHelperDismissed) === '1';
-    } catch {
-      return false;
-    }
-  });
 
   const { canPromptNatively, isInstalled, platform, triggerNativeInstall } =
     usePWAInstall();
@@ -195,13 +188,9 @@ export default function App() {
 
   const handleLaunchBot = (botId: string) => {
     setBotProgress((prev) => markBotAction(prev, botId, 'chat'));
-    if (platform !== 'desktop' && !mobileHelperDismissed) {
-      setMobileHelperBotId(botId);
-    }
   };
 
   const handleDismissMobileHelper = () => {
-    setMobileHelperDismissed(true);
     setMobileHelperBotId(null);
     try {
       localStorage.setItem(STORAGE_KEYS.mobileHelperDismissed, '1');
@@ -432,6 +421,7 @@ export default function App() {
                 totalBots={BOTS.length}
                 isFavorite={favoriteBotIds.includes(activeBot.id)}
                 interaction={getBotInteraction(botProgress, activeBot.id)}
+                platform={platform}
                 onToggleFavorite={handleToggleFavorite}
                 onLaunchBot={handleLaunchBot}
                 onOpenMobileHelp={(botId) => setMobileHelperBotId(botId)}
@@ -445,6 +435,7 @@ export default function App() {
                 searchQuery={searchQuery}
                 botProgress={botProgress}
                 favoriteBotIds={favoriteBotIds}
+                platform={platform}
                 onChangePhase={setPhaseFilter}
                 onChangeSearch={setSearchQuery}
                 onResetFilters={() => {

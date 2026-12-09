@@ -10,11 +10,13 @@ import {
 import {
   BOT_PHASES,
   getBotInteraction,
+  getBotLaunchTarget,
   resolveAssetUrl,
   type BotPhase,
   type BotProfile,
   type BotProgressMap,
 } from '../data/bots';
+import { type InstallPlatform } from '../hooks/usePWAInstall';
 import { BotProgressRing } from './BotProgressRing';
 
 interface BotGridProps {
@@ -23,6 +25,7 @@ interface BotGridProps {
   searchQuery: string;
   botProgress: BotProgressMap;
   favoriteBotIds: string[];
+  platform: InstallPlatform;
   onChangePhase: (phase: BotPhase) => void;
   onChangeSearch: (query: string) => void;
   onResetFilters: () => void;
@@ -38,6 +41,7 @@ export const BotGrid: React.FC<BotGridProps> = ({
   searchQuery,
   botProgress,
   favoriteBotIds,
+  platform,
   onChangePhase,
   onChangeSearch,
   onResetFilters,
@@ -139,6 +143,7 @@ export const BotGrid: React.FC<BotGridProps> = ({
             const completedCount =
               (interaction.ficha ? 1 : 0) + (interaction.chat ? 1 : 0);
             const isFavorite = favoriteBotIds.includes(bot.id);
+            const launchTarget = getBotLaunchTarget(bot.url, platform);
 
             return (
               <article
@@ -210,9 +215,9 @@ export const BotGrid: React.FC<BotGridProps> = ({
                     </button>
 
                     <a
-                      href={bot.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
+                      href={launchTarget.href}
+                      target={launchTarget.openInNewTab ? '_blank' : undefined}
+                      rel={launchTarget.openInNewTab ? 'noopener noreferrer' : undefined}
                       onClick={() => onLaunchBot(bot.id)}
                       className="min-h-[42px] inline-flex items-center justify-center gap-1.5 rounded-full bg-[#0099DC] px-4 py-2 text-xs font-bold text-white hover:bg-[#007CB5] transition-colors whitespace-nowrap shrink-0"
                     >
