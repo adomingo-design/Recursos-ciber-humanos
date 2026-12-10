@@ -30,6 +30,10 @@ import { BotGrid } from './components/BotGrid';
 import { PWAInstallModal } from './components/PWAInstallModal';
 import { DesignThinkingModal } from './components/DesignThinkingModal';
 import { MobileLaunchHelper } from './components/MobileLaunchHelper';
+import {
+  logConnectionOncePerSession,
+  logHablarClick,
+} from './utils/sheetsLogger';
 
 const STORAGE_KEYS = {
   selectedBot: 'rc_selected_bot_v1',
@@ -131,6 +135,15 @@ export default function App() {
   const isOnline = useOnlineStatus();
 
   useEffect(() => {
+    logConnectionOncePerSession({
+      platform,
+      isStandalone: isInstalled,
+      viewMode,
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
     try {
       localStorage.setItem(STORAGE_KEYS.selectedBot, selectedBotId);
     } catch {
@@ -188,6 +201,12 @@ export default function App() {
 
   const handleLaunchBot = (botId: string) => {
     setBotProgress((prev) => markBotAction(prev, botId, 'chat'));
+    logHablarClick({
+      bot: getBotById(botId),
+      platform,
+      isStandalone: isInstalled,
+      viewMode,
+    });
   };
 
   const handleDismissMobileHelper = () => {

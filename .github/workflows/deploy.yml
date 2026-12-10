@@ -36,6 +36,7 @@ jobs:
       - name: Compilar PWA
         env:
           VITE_BASE_PATH: ${{ steps.pages.outputs.base_path }}
+          VITE_SHEETS_WEBHOOK_URL: ${{ vars.VITE_SHEETS_WEBHOOK_URL || secrets.VITE_SHEETS_WEBHOOK_URL }}
         run: npm run build
 
       - name: Subir artefacto de Pages
